@@ -1,0 +1,1688 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>EDIT INSTAN • by KONOHA</title>
+    <!-- Font Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz@14..32&display=swap" rel="stylesheet">
+    <!-- Hammer.js untuk gesture touch -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/hammer.js/2.0.8/hammer.min.js"></script>
+    
+    <style>
+        /* ===== RESET & VARIABLES ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        body { 
+            background: #f0f4f8; 
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 6px 8px; /* DIPERKECIL */
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 400px;
+            display: flex;
+            flex-direction: column;
+            gap: 2px; /* SANGAT RAPAT */
+        }
+        
+        /* ===== DIVIDER ===== */
+        .divider {
+            width: 100%;
+            height: 1px;
+            background: #e2e8f0;
+            margin: 1px 0; /* SANGAT TIPIS */
+        }
+        
+        /* ===== FONT OCR A EXTENDED ===== */
+        @font-face {
+            font-family: 'OCR A Extended';
+            src: url('fonts/ocraext.ttf') format('truetype');
+            font-weight: normal;
+            font-style: normal;
+            font-display: swap;
+        }
+        
+        /* ===== JUDUL ===== */
+        .title-section {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            padding: 0 4px;
+        }
+        
+        .main-title {
+            font-size: 20px;
+            font-weight: 900;
+            letter-spacing: -0.5px;
+            line-height: 1;
+            transition: color 0.2s ease;
+        }
+        
+        .by-konoha {
+            font-size: 10px;
+            font-weight: 600;
+            color: #64748b;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            padding-bottom: 3px;
+        }
+        
+        /* ===== SLIDER WARNA GLOBAL ===== */
+        .color-control {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            background: white;
+            border-radius: 30px;
+            padding: 2px 6px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+            border: 1px solid #e2e8f0;
+            height: 24px; /* LEBIH TIPIS */
+        }
+        
+        .color-select-btn {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            border: 2px solid white;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.1);
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+        
+        .slider-wrapper {
+            flex: 1;
+        }
+        
+        input[type=range] {
+            width: 100%;
+            height: 3px;
+            -webkit-appearance: none;
+            background: linear-gradient(to right, #fee2e2, #e0f2fe, #1e293b);
+            border-radius: 4px;
+        }
+        
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 12px;
+            height: 12px;
+            background: white;
+            border-radius: 50%;
+            border: 2px solid #1e293b;
+            cursor: pointer;
+        }
+        
+        /* ===== FORM INPUT (7 BARIS) ===== */
+        .form-box {
+            background: #e0f2fe;
+            border-radius: 14px; /* LEBIH KECIL */
+            padding: 4px 6px; /* SANGAT TIPIS */
+            box-shadow: 0 4px 10px rgba(0,0,0,0.03);
+            border: 1px solid rgba(255,255,255,0.6);
+            transition: background 0.2s ease;
+        }
+        
+        .form-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 0px;
+        }
+        
+        .input-row {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            background: transparent;
+            padding: 0px;
+            min-height: 16px; /* LEBIH TIPIS */
+            border-bottom: 1px solid rgba(0,0,0,0.04);
+        }
+        
+        .input-row:last-child {
+            border-bottom: none;
+        }
+        
+        .input-row label {
+            font-size: 10px; /* LEBIH KECIL */
+            font-weight: 800;
+            color: #1e293b;
+            text-transform: uppercase;
+            width: 90px; /* LEBIH TIPIS */
+            flex-shrink: 0;
+            letter-spacing: 0.2px;
+        }
+        
+        .input-row .separator {
+            color: #64748b;
+            font-weight: 700;
+            font-size: 10px;
+            width: 12px;
+            text-align: center;
+            flex-shrink: 0;
+        }
+        
+        .input-row input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            padding: 1px 0;
+            font-size: 11px; /* LEBIH KECIL */
+            font-weight: 600;
+            color: #1e293b;
+            outline: none;
+            min-height: 14px;
+        }
+        
+        #in-kpj-induk {
+            text-transform: uppercase;
+        }
+        
+        #in-kpj-barcode, #in-nik-ocr, #in-nik {
+            -moz-appearance: textfield;
+        }
+        #in-kpj-barcode::-webkit-outer-spin-button,
+        #in-kpj-barcode::-webkit-inner-spin-button,
+        #in-nik-ocr::-webkit-outer-spin-button,
+        #in-nik-ocr::-webkit-inner-spin-button,
+        #in-nik::-webkit-outer-spin-button,
+        #in-nik::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        
+        /* ===== TOMBOL BG ===== */
+        .button-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 3px; /* SANGAT TIPIS */
+            width: 100%;
+        }
+        
+        .btn {
+            flex: 1 0 auto;
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px; /* LEBIH KECIL */
+            padding: 4px 0; /* SANGAT TIPIS */
+            font-size: 8px; /* LEBIH KECIL */
+            font-weight: 700;
+            text-transform: uppercase;
+            color: #1e293b;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.15s ease;
+            min-height: 26px; /* SANGAT TIPIS */
+            min-width: 55px; /* LEBIH KECIL */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .btn-proses {
+            background: #059669;
+            color: white;
+            border: none;
+            flex: 2;
+            min-width: 70px;
+        }
+        
+        .btn-bg {
+            background: #f1f5f9;
+        }
+        
+        .btn-suka {
+            background: #f0abfc;
+            border-color: #a855f7;
+            color: #581c87;
+        }
+        
+        .btn-load {
+            background: #e2e8f0;
+            border-color: #94a3b8;
+            font-weight: 800;
+            padding: 4px 0;
+        }
+        
+        .btn-save-editan {
+            background: #fef9c3;
+            border-color: #eab308;
+            color: #854d0e;
+            font-weight: 700;
+            padding: 4px 0;
+        }
+        
+        /* ===== TOMBOL ACTION (RESET, HAPUS, UNDO) ===== */
+        .action-row {
+            display: flex;
+            gap: 3px;
+            width: 100%;
+            margin: 2px 0;
+        }
+        
+        .btn-action {
+            flex: 1;
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            padding: 5px 0;
+            font-size: 9px;
+            font-weight: 700;
+            text-transform: uppercase;
+            cursor: pointer;
+            text-align: center;
+            min-height: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .btn-reset-all {
+            background: #fee2e2;
+            border-color: #ef4444;
+            color: #7f1d1d;
+        }
+        
+        .btn-hapus {
+            background: #fee2e2;
+            border-color: #dc2626;
+            color: #991b1b;
+        }
+        
+        .btn-undo {
+            background: #e0f2fe;
+            border-color: #0284c7;
+            color: #075985;
+        }
+        
+        /* ===== TOMBOL LOAD ===== */
+        .load-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 3px;
+            width: 100%;
+        }
+        
+        /* ===== TOMBOL SIMPAN EDITAN ===== */
+        .save-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 3px;
+            width: 100%;
+        }
+        
+        /* ===== TAMPILAN PREVIEW ===== */
+        .preview-wrapper {
+            width: 100%;
+            overflow: hidden;
+            margin: 2px 0; /* SANGAT TIPIS */
+            touch-action: none;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+        
+        .ktp-preview {
+            width: 100%;
+            aspect-ratio: 800 / 500;
+            background: linear-gradient(145deg, #f8fafc, #e2e8f0);
+            border-radius: 12px; /* LEBIH KECIL */
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            position: relative;
+            border: 1px solid #cbd5e1;
+            overflow: hidden;
+            transition: transform 0.05s ease;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-size: contain;
+            transform-origin: center center;
+            will-change: transform, background-position;
+        }
+        
+        .ktp-header {
+            position: absolute;
+            width: 100%;
+            text-align: center;
+            top: 3.5%;
+            font-weight: 800;
+            font-size: 13px;
+            letter-spacing: 0.4px;
+            color: black;
+            z-index: 5;
+            line-height: 1.2;
+            transition: all 0.1s ease;
+            padding: 2px 0;
+            pointer-events: none;
+        }
+        
+        .text-layer {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            text-transform: uppercase;
+            font-weight: 700;
+            color: black;
+            font-size: 9px;
+            pointer-events: all;
+            z-index: 10;
+        }
+        
+        /* Posisi untuk 7 field */
+        .field-value {
+            position: absolute;
+            left: 26%;
+            font-weight: 600;
+            white-space: nowrap;
+            color: black;
+            font-size: 9px;
+            transition: all 0.1s ease;
+            padding: 2px 4px;
+            cursor: pointer;
+            z-index: 20;
+        }
+        
+        /* Indikator seleksi */
+        .field-value.selected {
+            outline: 2px dashed #3b82f6;
+            outline-offset: 2px;
+            background-color: rgba(59, 130, 246, 0.1);
+        }
+        
+        .val-nama { top: 17%; }
+        .val-ttl { top: 22%; }
+        .val-kpj-induk { top: 27%; }
+        .val-kpj-barcode { top: 32%; }
+        .val-nik { top: 37%; }
+        .val-nik-ocr { 
+            top: 42%; 
+            font-family: 'OCR A Extended', 'Courier New', monospace;
+            letter-spacing: 1px;
+        }
+        .val-tgl-terbit { top: 47%; }
+        
+        /* ===== TOMBOL TOGGLE EDIT ===== */
+        .btn-toggle-edit {
+            width: 100%;
+            background: #0f172a;
+            color: white;
+            border: none;
+            border-radius: 20px; /* LEBIH KECIL */
+            padding: 6px 0; /* LEBIH TIPIS */
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            cursor: pointer;
+            letter-spacing: 0.5px;
+            transition: all 0.15s ease;
+            min-height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+        
+        .btn-toggle-edit.active {
+            background: #475569;
+        }
+        
+        /* ===== TAB EDIT ===== */
+        .edit-container {
+            width: 100%;
+            background: white;
+            border-radius: 14px;
+            padding: 6px 6px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.04);
+            border: 1px solid #e2e8f0;
+            display: none;
+        }
+        
+        .edit-container.show {
+            display: block;
+        }
+        
+        .tab-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 2px;
+            margin-bottom: 4px;
+            background: #f1f5f9;
+            padding: 2px;
+            border-radius: 30px;
+        }
+        
+        .tab {
+            flex: 1 0 auto;
+            text-align: center;
+            padding: 4px 2px;
+            font-size: 8px;
+            font-weight: 700;
+            text-transform: uppercase;
+            border-radius: 30px;
+            background: transparent;
+            color: #475569;
+            border: none;
+            cursor: pointer;
+            min-width: 40px;
+            white-space: nowrap;
+            transition: all 0.2s;
+        }
+        
+        .tab.active {
+            background: #0f172a;
+            color: white;
+            transform: scale(1.02);
+        }
+        
+        .panel {
+            display: none;
+        }
+        
+        .panel.active-panel {
+            display: block;
+        }
+        
+        .slider-group {
+            display: flex;
+            flex-direction: column;
+            gap: 2px; /* SANGAT RAPAT */
+        }
+        
+        .slider-item {
+            background: #f8fafc;
+            padding: 3px 4px; /* SANGAT TIPIS */
+            border-radius: 6px;
+        }
+        
+        .slider-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0px;
+        }
+        
+        .slider-header label {
+            font-size: 7px;
+            font-weight: 700;
+            color: #0f172a;
+            text-transform: uppercase;
+        }
+        
+        .slider-control {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            margin-bottom: 0px;
+        }
+        
+        .slider-control input[type=range] {
+            flex: 1;
+            height: 3px;
+            background: #cbd5e1;
+            border-radius: 6px;
+            -webkit-appearance: none;
+        }
+        
+        .slider-control input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 10px;
+            height: 10px;
+            background: white;
+            border-radius: 50%;
+            border: 2px solid #0f172a;
+            cursor: pointer;
+        }
+        
+        .value-badge {
+            background: white;
+            padding: 1px 3px;
+            border-radius: 20px;
+            font-size: 6px;
+            font-weight: 800;
+            border: 1px solid #cbd5e1;
+            min-width: 28px;
+            text-align: center;
+        }
+        
+        .color-control-mini {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            background: white;
+            border-radius: 30px;
+            padding: 2px 6px;
+            border: 1px solid #e2e8f0;
+            height: 22px;
+            margin-bottom: 2px;
+        }
+        
+        .color-select-btn-mini {
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            border: 2px solid white;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.1);
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+        
+        .slider-wrapper-mini {
+            flex: 1;
+        }
+        
+        .slider-wrapper-mini input[type=color] {
+            width: 100%;
+            height: 20px;
+            border: none;
+            background: transparent;
+            cursor: pointer;
+        }
+        
+        .reset-all-wrapper {
+            display: flex;
+            justify-content: center;
+            margin-top: 2px;
+        }
+        
+        .reset-all-btn {
+            background: #e2e8f0;
+            border: none;
+            border-radius: 20px;
+            padding: 3px 0;
+            font-size: 7px;
+            font-weight: 800;
+            text-transform: uppercase;
+            color: #0f172a;
+            cursor: pointer;
+            width: 40%;
+            border: 1px solid #cbd5e1;
+        }
+        
+        /* ===== TOAST ===== */
+        #toast {
+            visibility: hidden;
+            min-width: 160px;
+            background: #0f172a;
+            color: white;
+            text-align: center;
+            border-radius: 30px;
+            padding: 6px 10px;
+            position: fixed;
+            z-index: 2000;
+            left: 50%;
+            bottom: 20px;
+            transform: translateX(-50%);
+            font-size: 10px;
+            font-weight: 600;
+            transition: visibility 0.2s, opacity 0.2s;
+            opacity: 0;
+        }
+        
+        #toast.show {
+            visibility: visible;
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- ===== JUDUL ===== -->
+        <div class="title-section">
+            <div class="main-title" id="mainTitle">
+                <span>EDIT</span> <span>INSTAN</span>
+            </div>
+            <div class="by-konoha">
+                by.<span id="byKonoha">KONOHA</span>
+            </div>
+        </div>
+        
+        <!-- DIVIDER -->
+        <div class="divider"></div>
+        
+        <!-- ===== SLIDER WARNA GLOBAL ===== -->
+        <div class="color-control">
+            <div class="color-select-btn" id="colorButton" style="background: #e0f2fe;"></div>
+            <div class="slider-wrapper">
+                <input type="range" id="colorSlider" min="0" max="100" value="50">
+            </div>
+        </div>
+        
+        <!-- DIVIDER -->
+        <div class="divider"></div>
+        
+        <!-- ===== FORM INPUT (7 BARIS) ===== -->
+        <div class="form-box" id="formBox" style="background: #e0f2fe;">
+            <div class="form-grid">
+                <div class="input-row"><label>NAMA</label><span class="separator">:</span><input id="in-nama" value="" placeholder="Nama"></div>
+                <div class="input-row"><label>TGL LAHIR</label><span class="separator">:</span><input id="in-tgl" value="" placeholder="DD-MM-YYYY"></div>
+                <div class="input-row"><label>KPJ INDUK</label><span class="separator">:</span><input id="in-kpj-induk" type="text" maxlength="11" placeholder="11 digit"></div>
+                <div class="input-row"><label>KPJ BRCD</label><span class="separator">:</span><input id="in-kpj-barcode" type="number" maxlength="4" placeholder="4 digit"></div>
+                <div class="input-row"><label>NIK</label><span class="separator">:</span><input id="in-nik" type="number" maxlength="16" placeholder="16 digit"></div>
+                <div class="input-row"><label>NIK OCR</label><span class="separator">:</span><input id="in-nik-ocr" type="number" maxlength="16" placeholder="16 digit"></div>
+                <div class="input-row"><label>TERBIT</label><span class="separator">:</span><input id="in-tgl-terbit" value="" placeholder="DD-MM-YYYY"></div>
+            </div>
+        </div>
+        
+        <!-- DIVIDER -->
+        <div class="divider"></div>
+        
+        <!-- ===== TOMBOL BG ===== -->
+        <div class="button-row">
+            <button class="btn btn-bg" id="upload-bg-jms">BG JMS</button>
+            <button class="btn btn-bg" id="upload-bg-astek">BG ASTEK</button>
+            <button class="btn btn-bg" id="upload-bg-astek2">BG ASTK2</button>
+            <button class="btn btn-bg" id="upload-bg-hrd">BG HRD</button>
+            <button class="btn btn-bg" id="upload-bg-jmo">BG JMO</button>
+            <button class="btn btn-suka" id="upload-suka">SUKA</button>
+            <button class="btn btn-proses" id="btn-proses">PROSES</button>
+        </div>
+        
+        <!-- DIVIDER -->
+        <div class="divider"></div>
+        
+        <!-- ===== TOMBOL LOAD (1 BARIS) ===== -->
+        <div class="load-row">
+            <button class="btn btn-load" id="load-jms">LD JMS</button>
+            <button class="btn btn-load" id="load-astek">LD ASTEK</button>
+            <button class="btn btn-load" id="load-astek2">LD ASTK2</button>
+            <button class="btn btn-load" id="load-hrd">LD HRD</button>
+            <button class="btn btn-load" id="load-jmo">LD JMO</button>
+        </div>
+        
+        <!-- DIVIDER -->
+        <div class="divider"></div>
+        
+        <!-- ===== TOMBOL SIMPAN EDITAN (1 BARIS) ===== -->
+        <div class="save-row">
+            <button class="btn btn-save-editan" id="save-jms">in JMS</button>
+            <button class="btn btn-save-editan" id="save-astek">in ASTEK</button>
+            <button class="btn btn-save-editan" id="save-astek2">in ASTK2</button>
+            <button class="btn btn-save-editan" id="save-hrd">in HRD</button>
+            <button class="btn btn-save-editan" id="save-jmo">in JMO</button>
+        </div>
+        
+        <!-- DIVIDER -->
+        <div class="divider"></div>
+        
+        <!-- ===== PREVIEW ===== -->
+        <div class="preview-wrapper" id="preview-wrapper">
+            <div id="ktp-element" class="ktp-preview">
+                <div class="ktp-header" id="header-element"></div>
+                <div class="text-layer" id="text-layer">
+                    <div class="field-value val-nama" id="disp-nama" data-field="nama"></div>
+                    <div class="field-value val-ttl" id="disp-ttl" data-field="ttl"></div>
+                    <div class="field-value val-kpj-induk" id="disp-kpj-induk" data-field="kpj-induk"></div>
+                    <div class="field-value val-kpj-barcode" id="disp-kpj-barcode" data-field="kpj-barcode"></div>
+                    <div class="field-value val-nik" id="disp-nik" data-field="nik"></div>
+                    <div class="field-value val-nik-ocr" id="disp-nik-ocr" data-field="nik-ocr"></div>
+                    <div class="field-value val-tgl-terbit" id="disp-tgl-terbit" data-field="tgl-terbit"></div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- DIVIDER -->
+        <div class="divider"></div>
+        
+        <!-- ===== TOMBOL ACTION (RESET, HAPUS, UNDO) ===== -->
+        <div class="action-row">
+            <button class="btn-action btn-reset-all" id="reset-all">🔄 RESET</button>
+            <button class="btn-action btn-hapus" id="hapus">🗑️ HAPUS</button>
+            <button class="btn-action btn-undo" id="undo">↩️ UNDO</button>
+        </div>
+        
+        <!-- DIVIDER -->
+        <div class="divider"></div>
+        
+        <!-- ===== TOGGLE EDIT ===== -->
+        <button class="btn-toggle-edit" id="btnToggleEdit">
+            <span>🎛️</span> MULTI EDIT <span>🎛️</span>
+        </button>
+        
+        <!-- DIVIDER -->
+        <div class="divider"></div>
+        
+        <!-- ===== EDIT CONTAINER (HANYA 2 TAB) ===== -->
+        <div class="edit-container" id="editContainer">
+            <div class="tab-container">
+                <button class="tab active" data-panel="panel-multi">MULTI EDIT</button>
+                <button class="tab" data-panel="panel-bg">BG</button>
+            </div>
+            
+            <!-- PANEL MULTI EDIT -->
+            <div id="panel-multi" class="panel active-panel">
+                <div class="slider-group">
+                    <!-- Tombol bulat + color picker -->
+                    <div class="color-control-mini">
+                        <div class="color-select-btn-mini" id="multi-color-btn" style="background: #000000;"></div>
+                        <div class="slider-wrapper-mini">
+                            <input type="color" id="multi-color-picker" value="#000000">
+                        </div>
+                    </div>
+                    <!-- Warna (pudar) -->
+                    <div class="slider-item">
+                        <div class="slider-header"><label>Warna</label><span class="value-badge" id="multi-warna-val">100%</span></div>
+                        <div class="slider-control"><input type="range" id="multi-warna" min="0" max="200" value="100"></div>
+                    </div>
+                    <!-- Blur -->
+                    <div class="slider-item">
+                        <div class="slider-header"><label>Blur</label><span class="value-badge" id="multi-blur-val">0.00px</span></div>
+                        <div class="slider-control"><input type="range" id="multi-blur" min="0" max="2" value="0" step="0.01"></div>
+                    </div>
+                    <!-- Atas-Bawah -->
+                    <div class="slider-item">
+                        <div class="slider-header"><label>Atas-Bawah</label><span class="value-badge" id="multi-y-val">0px</span></div>
+                        <div class="slider-control"><input type="range" id="multi-y" min="-200" max="300" value="0"></div>
+                    </div>
+                    <!-- Kiri-Kanan -->
+                    <div class="slider-item">
+                        <div class="slider-header"><label>Kiri-Kanan</label><span class="value-badge" id="multi-x-val">0px</span></div>
+                        <div class="slider-control"><input type="range" id="multi-x" min="-300" max="300" value="0"></div>
+                    </div>
+                    <!-- Spacing -->
+                    <div class="slider-item">
+                        <div class="slider-header"><label>Spacing</label><span class="value-badge" id="multi-spacing-val">0.0px</span></div>
+                        <div class="slider-control"><input type="range" id="multi-spacing" min="-1" max="3" value="0" step="0.1"></div>
+                    </div>
+                    <!-- Font Size -->
+                    <div class="slider-item">
+                        <div class="slider-header"><label>Font Size</label><span class="value-badge" id="multi-size-val">9px</span></div>
+                        <div class="slider-control"><input type="range" id="multi-size" min="8" max="30" value="9"></div>
+                    </div>
+                    <!-- Tebal -->
+                    <div class="slider-item">
+                        <div class="slider-header"><label>Tebal</label><span class="value-badge" id="multi-weight-val">500</span></div>
+                        <div class="slider-control"><input type="range" id="multi-weight" min="500" max="5000" value="500" step="10"></div>
+                    </div>
+                    <!-- Strok -->
+                    <div class="slider-item">
+                        <div class="slider-header"><label>Strok</label><span class="value-badge" id="multi-stroke-val">0.00px</span></div>
+                        <div class="slider-control"><input type="range" id="multi-stroke" min="0" max="10" value="0" step="0.01"></div>
+                    </div>
+                    <!-- Renggang Baris -->
+                    <div class="slider-item">
+                        <div class="slider-header"><label>Renggang Baris</label><span class="value-badge" id="multi-lineheight-val">1.2</span></div>
+                        <div class="slider-control"><input type="range" id="multi-lineheight" min="0.8" max="2.0" value="1.2" step="0.1"></div>
+                    </div>
+                    <!-- Reset untuk teks yang dipilih -->
+                    <div class="reset-all-wrapper">
+                        <button class="reset-all-btn" id="reset-multi">RESET TEKS</button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- PANEL BG -->
+            <div id="panel-bg" class="panel">
+                <div class="slider-group">
+                    <div class="slider-item">
+                        <div class="slider-header"><label>Cerah</label><span class="value-badge" id="bg-brightness-val">100%</span></div>
+                        <div class="slider-control"><input type="range" id="bg-brightness" min="0" max="200" value="100"></div>
+                    </div>
+                    <div class="slider-item">
+                        <div class="slider-header"><label>Kontras</label><span class="value-badge" id="bg-contrast-val">100%</span></div>
+                        <div class="slider-control"><input type="range" id="bg-contrast" min="0" max="200" value="100"></div>
+                    </div>
+                    <div class="slider-item">
+                        <div class="slider-header"><label>Tajam</label><span class="value-badge" id="bg-sharpness-val">100%</span></div>
+                        <div class="slider-control"><input type="range" id="bg-sharpness" min="0" max="300" value="100"></div>
+                    </div>
+                    <div class="slider-item">
+                        <div class="slider-header"><label>Zoom</label><span class="value-badge" id="bg-zoom-val">100%</span></div>
+                        <div class="slider-control"><input type="range" id="bg-zoom" min="50" max="200" value="100"></div>
+                    </div>
+                    <div class="slider-item">
+                        <div class="slider-header"><label>Geser X</label><span class="value-badge" id="bg-pos-x-val">50%</span></div>
+                        <div class="slider-control"><input type="range" id="bg-pos-x" min="-300" max="300" value="50" step="1"></div>
+                    </div>
+                    <div class="slider-item">
+                        <div class="slider-header"><label>Geser Y</label><span class="value-badge" id="bg-pos-y-val">50%</span></div>
+                        <div class="slider-control"><input type="range" id="bg-pos-y" min="-300" max="300" value="50" step="1"></div>
+                    </div>
+                    <div class="reset-all-wrapper">
+                        <button class="reset-all-btn" id="reset-bg-all">RESET BG</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Hidden file input for SUKA-SUKA -->
+    <input type="file" id="file-suka" accept="image/*" style="display:none">
+    
+    <!-- Toast -->
+    <div id="toast"></div>
+    
+    <script>
+        (function() {
+            // ==================== INITIALIZATION ====================
+            const ktp = document.getElementById('ktp-element');
+            const previewWrapper = document.getElementById('preview-wrapper');
+            const toast = document.getElementById('toast');
+            
+            // Referensi elemen preview (7 field)
+            const textElements = {
+                nama: document.getElementById('disp-nama'),
+                ttl: document.getElementById('disp-ttl'),
+                'kpj-induk': document.getElementById('disp-kpj-induk'),
+                'kpj-barcode': document.getElementById('disp-kpj-barcode'),
+                nik: document.getElementById('disp-nik'),
+                'nik-ocr': document.getElementById('disp-nik-ocr'),
+                'tgl-terbit': document.getElementById('disp-tgl-terbit')
+            };
+            
+            // Referensi form inputs
+            const formInputs = {
+                nama: document.getElementById('in-nama'),
+                ttl: document.getElementById('in-tgl'),
+                'kpj-induk': document.getElementById('in-kpj-induk'),
+                'kpj-barcode': document.getElementById('in-kpj-barcode'),
+                nik: document.getElementById('in-nik'),
+                'nik-ocr': document.getElementById('in-nik-ocr'),
+                'tgl-terbit': document.getElementById('in-tgl-terbit')
+            };
+            
+            // State untuk teks yang sedang dipilih
+            let selectedField = 'nama';
+            
+            // Storage untuk setting setiap teks
+            const textSettings = {
+                nama: { r:0, g:0, b:0, warna:100, blur:0, y:6, x:1, spacing:2, size:14, weight:500, stroke:0, lineheight:1.1, visible: false },
+                ttl: { r:0, g:0, b:0, warna:100, blur:0, y:15, x:-5, spacing:0.9, size:18, weight:500, stroke:0, lineheight:1.2, visible: false },
+                'kpj-induk': { r:0, g:0, b:0, warna:100, blur:0, y:16, x:-2, spacing:0.1, size:9, weight:500, stroke:0, lineheight:1.2, visible: false },
+                'kpj-barcode': { r:0, g:0, b:0, warna:100, blur:0, y:-5, x:8, spacing:0.3, size:6, weight:500, stroke:0, lineheight:1.2, visible: false },
+                nik: { r:0, g:0, b:0, warna:100, blur:0, y:0, x:0, spacing:0, size:9, weight:500, stroke:0, lineheight:1.2, visible: false },
+                'nik-ocr': { r:0, g:0, b:0, warna:100, blur:0, y:42, x:0, spacing:1, size:9, weight:500, stroke:0, lineheight:1.2, visible: false },
+                'tgl-terbit': { r:0, g:0, b:0, warna:100, blur:0, y:47, x:0, spacing:0, size:9, weight:500, stroke:0, lineheight:1.2, visible: false }
+            };
+            
+            // Background settings
+            const bgSettings = {
+                brightness: 100,
+                contrast: 100,
+                sharpness: 100,
+                zoom: 100,
+                posX: 50,
+                posY: 50
+            };
+            
+            // ==================== HISTORY MANAGEMENT (UNLIMITED UNDO) ====================
+            let history = [];
+            const MAX_HISTORY = 50; // Batasi agar tidak boros memori, tapi cukup untuk unlimited undo
+            
+            function saveState() {
+                // Simpan state lengkap
+                const state = {
+                    textSettings: JSON.parse(JSON.stringify(textSettings)),
+                    bgSettings: { ...bgSettings },
+                    formValues: {}
+                };
+                
+                // Simpan nilai form
+                Object.keys(formInputs).forEach(key => {
+                    state.formValues[key] = formInputs[key].value;
+                });
+                
+                history.push(state);
+                if (history.length > MAX_HISTORY) {
+                    history.shift(); // Hapus yang paling lama
+                }
+            }
+            
+            function undo() {
+                if (history.length === 0) {
+                    showToast('Tidak ada yang di-undo', 'info');
+                    return;
+                }
+                
+                const state = history.pop();
+                
+                // Restore text settings
+                Object.assign(textSettings, JSON.parse(JSON.stringify(state.textSettings)));
+                
+                // Restore bg settings
+                Object.assign(bgSettings, state.bgSettings);
+                
+                // Restore form values
+                Object.keys(state.formValues).forEach(key => {
+                    if (formInputs[key]) {
+                        formInputs[key].value = state.formValues[key];
+                    }
+                });
+                
+                // Update UI
+                updateBackgroundFilters(true); // true = dari history, jangan simpan state lagi
+                updateAllTextFromSettings();
+                updateMultiEditSlidersFromSettings();
+                
+                showToast('Undo berhasil');
+            }
+            
+            // ==================== TAB AKTIF ====================
+            let activeTab = 'panel-multi';
+            
+            // ==================== SLIDER GLOBAL ====================
+            const globalSlider = document.getElementById('colorSlider');
+            const globalButton = document.getElementById('colorButton');
+            const formBox = document.getElementById('formBox');
+            const mainTitle = document.querySelector('.main-title');
+            const byKonoha = document.getElementById('byKonoha');
+            
+            const baseColors = [
+                { light: '#fee2e2', medium: '#fecaca', dark: '#fca5a5', text: '#991b1b' },
+                { light: '#ffedd5', medium: '#fed7aa', dark: '#fdba74', text: '#9a3412' },
+                { light: '#fef9c3', medium: '#fef08a', dark: '#fde047', text: '#854d0e' },
+                { light: '#dcfce7', medium: '#bbf7d0', dark: '#86efac', text: '#166534' },
+                { light: '#e0f2fe', medium: '#bae6fd', dark: '#7dd3fc', text: '#1e40af' },
+                { light: '#ede9fe', medium: '#ddd6fe', dark: '#c4b5fd', text: '#5b21b6' },
+                { light: '#fce7f3', medium: '#fbcfe8', dark: '#f9a8d4', text: '#9d174d' },
+                { light: '#f1f5f9', medium: '#e2e8f0', dark: '#cbd5e1', text: '#334155' }
+            ];
+            
+            let currentBaseIndex = 4;
+            
+            function getColorFromSlider(baseIndex, sliderValue) {
+                const base = baseColors[baseIndex];
+                if (sliderValue <= 33) return { bg: base.light, text: base.text };
+                if (sliderValue <= 66) return { bg: base.medium, text: base.text };
+                return { bg: base.dark, text: base.text };
+            }
+            
+            function updateGlobalColor() {
+                const sliderVal = parseInt(globalSlider.value) || 50;
+                const colors = getColorFromSlider(currentBaseIndex, sliderVal);
+                formBox.style.background = colors.bg;
+                globalButton.style.background = colors.bg;
+                mainTitle.style.color = colors.text;
+                byKonoha.style.color = colors.text;
+            }
+            
+            globalButton.addEventListener('click', function() {
+                currentBaseIndex = (currentBaseIndex + 1) % baseColors.length;
+                updateGlobalColor();
+            });
+            
+            globalSlider.addEventListener('input', updateGlobalColor);
+            globalSlider.value = 50;
+            updateGlobalColor();
+            
+            // ==================== FUNGSI UPDATE PREVIEW DARI FORM ====================
+            function updatePreviewFromForm() {
+                // Cek apakah ada form yang terisi
+                let anyFilled = false;
+                Object.keys(formInputs).forEach(key => {
+                    if (formInputs[key].value.trim() !== '') {
+                        anyFilled = true;
+                    }
+                });
+                
+                if (!anyFilled) {
+                    showToast('Isi minimal 1 form!', 'error');
+                    return;
+                }
+                
+                saveState(); // Simpan state sebelum perubahan
+                
+                // Update textSettings berdasarkan form
+                Object.keys(formInputs).forEach(key => {
+                    const value = formInputs[key].value.trim();
+                    if (value !== '') {
+                        textSettings[key].visible = true;
+                        textElements[key].innerText = value.toUpperCase();
+                    } else {
+                        textSettings[key].visible = false;
+                        textElements[key].innerText = '';
+                    }
+                });
+                
+                updateAllTextFromSettings();
+                showToast('✓ Data diproses ke preview', 'success');
+            }
+            
+            // ==================== FUNGSI UPDATE SEMUA TEKS DARI SETTINGS ====================
+            function updateAllTextFromSettings() {
+                Object.keys(textSettings).forEach(field => {
+                    const el = textElements[field];
+                    const settings = textSettings[field];
+                    
+                    if (!el) return;
+                    
+                    if (!settings.visible) {
+                        el.style.opacity = '0';
+                        return;
+                    }
+                    
+                    el.style.opacity = '1';
+                    
+                    // Hitung warna final
+                    const finalColor = lightenDarkenColor(
+                        { r: settings.r, g: settings.g, b: settings.b },
+                        settings.warna
+                    );
+                    
+                    el.style.color = finalColor;
+                    el.style.filter = `blur(${settings.blur}px)`;
+                    el.style.transform = `translate(${settings.x}px, ${settings.y}px)`;
+                    el.style.letterSpacing = `${settings.spacing}px`;
+                    el.style.fontSize = `${settings.size}px`;
+                    el.style.fontWeight = settings.weight;
+                    el.style.webkitTextStrokeWidth = settings.stroke + 'px';
+                    el.style.webkitTextStrokeColor = finalColor;
+                    el.style.lineHeight = settings.lineheight;
+                });
+            }
+            
+            // ==================== FUNGSI KONVERSI WARNA ====================
+            function hexToRgb(hex) {
+                const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+                return result ? {
+                    r: parseInt(result[1], 16),
+                    g: parseInt(result[2], 16),
+                    b: parseInt(result[3], 16)
+                } : { r: 0, g: 0, b: 0 };
+            }
+            
+            function lightenDarkenColor(rgb, percent) {
+                if (percent === 0) return `rgb(0, 0, 0)`;
+                if (percent === 200) return `rgb(255, 255, 255)`;
+                
+                const factor = percent / 100;
+                
+                if (factor <= 1) {
+                    const newR = Math.round(rgb.r * factor);
+                    const newG = Math.round(rgb.g * factor);
+                    const newB = Math.round(rgb.b * factor);
+                    return `rgb(${newR}, ${newG}, ${newB})`;
+                } else {
+                    const whiteFactor = (factor - 1);
+                    const newR = Math.round(rgb.r + (255 - rgb.r) * whiteFactor);
+                    const newG = Math.round(rgb.g + (255 - rgb.g) * whiteFactor);
+                    const newB = Math.round(rgb.b + (255 - rgb.b) * whiteFactor);
+                    return `rgb(${newR}, ${newG}, ${newB})`;
+                }
+            }
+            
+            // ==================== SELEKSI TEKS ====================
+            function selectField(fieldId) {
+                Object.values(textElements).forEach(el => {
+                    el.classList.remove('selected');
+                });
+                
+                if (textElements[fieldId]) {
+                    textElements[fieldId].classList.add('selected');
+                    selectedField = fieldId;
+                    updateMultiEditSlidersFromSettings();
+                }
+            }
+            
+            Object.entries(textElements).forEach(([fieldId, element]) => {
+                element.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    selectField(fieldId);
+                });
+            });
+            
+            selectField('nama');
+            
+            // ==================== UPDATE MULTI EDIT SLIDERS ====================
+            function updateMultiEditSlidersFromSettings() {
+                const settings = textSettings[selectedField];
+                if (!settings) return;
+                
+                const colorPicker = document.getElementById('multi-color-picker');
+                if (colorPicker) {
+                    const rgb = `#${((1 << 24) + (settings.r << 16) + (settings.g << 8) + settings.b).toString(16).slice(1)}`;
+                    colorPicker.value = rgb;
+                    document.getElementById('multi-color-btn').style.background = rgb;
+                }
+                
+                document.getElementById('multi-warna').value = settings.warna;
+                document.getElementById('multi-warna-val').innerText = settings.warna + '%';
+                
+                document.getElementById('multi-blur').value = settings.blur;
+                document.getElementById('multi-blur-val').innerText = settings.blur.toFixed(2) + 'px';
+                
+                document.getElementById('multi-y').value = settings.y;
+                document.getElementById('multi-y-val').innerText = settings.y + 'px';
+                
+                document.getElementById('multi-x').value = settings.x;
+                document.getElementById('multi-x-val').innerText = settings.x + 'px';
+                
+                document.getElementById('multi-spacing').value = settings.spacing;
+                document.getElementById('multi-spacing-val').innerText = settings.spacing.toFixed(1) + 'px';
+                
+                document.getElementById('multi-size').value = settings.size;
+                document.getElementById('multi-size-val').innerText = settings.size + 'px';
+                
+                document.getElementById('multi-weight').value = settings.weight;
+                document.getElementById('multi-weight-val').innerText = settings.weight;
+                
+                document.getElementById('multi-stroke').value = settings.stroke;
+                document.getElementById('multi-stroke-val').innerText = settings.stroke.toFixed(2) + 'px';
+                
+                document.getElementById('multi-lineheight').value = settings.lineheight;
+                document.getElementById('multi-lineheight-val').innerText = settings.lineheight.toFixed(1);
+            }
+            
+            // ==================== UPDATE SELECTED TEXT DARI SLIDER ====================
+            function updateSelectedText() {
+                const settings = textSettings[selectedField];
+                if (!settings) return;
+                
+                // Ambil warna dari color picker
+                const colorPicker = document.getElementById('multi-color-picker');
+                if (colorPicker) {
+                    const rgb = hexToRgb(colorPicker.value);
+                    settings.r = rgb.r;
+                    settings.g = rgb.g;
+                    settings.b = rgb.b;
+                    document.getElementById('multi-color-btn').style.background = colorPicker.value;
+                }
+                
+                settings.warna = parseInt(document.getElementById('multi-warna').value) || 100;
+                settings.blur = parseFloat(document.getElementById('multi-blur').value) || 0;
+                settings.y = parseInt(document.getElementById('multi-y').value) || 0;
+                settings.x = parseInt(document.getElementById('multi-x').value) || 0;
+                settings.spacing = parseFloat(document.getElementById('multi-spacing').value) || 0;
+                settings.size = parseInt(document.getElementById('multi-size').value) || 9;
+                settings.weight = parseInt(document.getElementById('multi-weight').value) || 500;
+                settings.stroke = parseFloat(document.getElementById('multi-stroke').value) || 0;
+                settings.lineheight = parseFloat(document.getElementById('multi-lineheight').value) || 1.2;
+                
+                updateAllTextFromSettings();
+            }
+            
+            // ==================== FUNGSI UPDATE BACKGROUND ====================
+            function updateBackgroundFilters(fromHistory = false) {
+                if (!fromHistory) {
+                    saveState(); // Simpan state sebelum perubahan
+                }
+                
+                bgSettings.brightness = document.getElementById('bg-brightness')?.value || 100;
+                bgSettings.contrast = document.getElementById('bg-contrast')?.value || 100;
+                bgSettings.sharpness = document.getElementById('bg-sharpness')?.value || 100;
+                bgSettings.zoom = document.getElementById('bg-zoom')?.value || 100;
+                bgSettings.posX = document.getElementById('bg-pos-x')?.value || 50;
+                bgSettings.posY = document.getElementById('bg-pos-y')?.value || 50;
+                
+                document.getElementById('bg-brightness-val').innerText = bgSettings.brightness + '%';
+                document.getElementById('bg-contrast-val').innerText = bgSettings.contrast + '%';
+                document.getElementById('bg-sharpness-val').innerText = bgSettings.sharpness + '%';
+                document.getElementById('bg-zoom-val').innerText = bgSettings.zoom + '%';
+                document.getElementById('bg-pos-x-val').innerText = bgSettings.posX + '%';
+                document.getElementById('bg-pos-y-val').innerText = bgSettings.posY + '%';
+                
+                const filterValue = `brightness(${bgSettings.brightness}%) contrast(${bgSettings.contrast}%) saturate(${bgSettings.sharpness}%)`;
+                ktp.style.filter = filterValue;
+                ktp.style.transform = `scale(${bgSettings.zoom / 100})`;
+                ktp.style.backgroundPosition = `${bgSettings.posX}% ${bgSettings.posY}%`;
+            }
+            
+            // ==================== GESTURE HANDLING ====================
+            let hammer = null;
+            let gestureEnabled = false;
+            
+            function initGestures() {
+                if (hammer) hammer.destroy();
+                
+                hammer = new Hammer.Manager(ktp);
+                
+                const pinch = new Hammer.Pinch();
+                hammer.add(pinch);
+                
+                const pan = new Hammer.Pan({ direction: Hammer.DIRECTION_ALL, threshold: 2 });
+                hammer.add(pan);
+                
+                let initialZoom = 100;
+                let initialPosX = 50;
+                let initialPosY = 50;
+                
+                hammer.on('pinchstart', function(e) {
+                    if (!gestureEnabled) return;
+                    initialZoom = bgSettings.zoom;
+                    saveState(); // Simpan sebelum gesture
+                });
+                
+                hammer.on('pinch', function(e) {
+                    if (!gestureEnabled) return;
+                    let newZoom = initialZoom * e.scale;
+                    newZoom = Math.max(50, Math.min(200, newZoom));
+                    
+                    bgSettings.zoom = Math.round(newZoom);
+                    document.getElementById('bg-zoom').value = bgSettings.zoom;
+                    document.getElementById('bg-zoom-val').innerText = bgSettings.zoom + '%';
+                    
+                    ktp.style.transform = `scale(${bgSettings.zoom / 100})`;
+                });
+                
+                hammer.on('panstart', function(e) {
+                    if (!gestureEnabled) return;
+                    initialPosX = bgSettings.posX;
+                    initialPosY = bgSettings.posY;
+                    saveState(); // Simpan sebelum gesture
+                });
+                
+                hammer.on('panmove', function(e) {
+                    if (!gestureEnabled) return;
+                    
+                    const deltaXPercent = e.deltaX * 0.25;
+                    const deltaYPercent = e.deltaY * 0.25;
+                    
+                    let newPosX = initialPosX + deltaXPercent;
+                    let newPosY = initialPosY + deltaYPercent;
+                    
+                    newPosX = Math.max(-300, Math.min(300, newPosX));
+                    newPosY = Math.max(-300, Math.min(300, newPosY));
+                    
+                    bgSettings.posX = Math.round(newPosX);
+                    bgSettings.posY = Math.round(newPosY);
+                    
+                    document.getElementById('bg-pos-x').value = bgSettings.posX;
+                    document.getElementById('bg-pos-y').value = bgSettings.posY;
+                    document.getElementById('bg-pos-x-val').innerText = bgSettings.posX + '%';
+                    document.getElementById('bg-pos-y-val').innerText = bgSettings.posY + '%';
+                    
+                    ktp.style.backgroundPosition = `${bgSettings.posX}% ${bgSettings.posY}%`;
+                });
+            }
+            
+            function checkActiveTab() {
+                gestureEnabled = (activeTab === 'panel-bg');
+            }
+            
+            // ==================== TAB SWITCHING ====================
+            const tabs = document.querySelectorAll('.tab');
+            const panels = document.querySelectorAll('.panel');
+            
+            tabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    tabs.forEach(t => t.classList.remove('active'));
+                    panels.forEach(p => p.classList.remove('active-panel'));
+                    
+                    tab.classList.add('active');
+                    const panelId = tab.dataset.panel;
+                    document.getElementById(panelId).classList.add('active-panel');
+                    
+                    activeTab = panelId;
+                    checkActiveTab();
+                });
+            });
+            
+            // ==================== TOMBOL TOGGLE EDIT ====================
+            const btnToggleEdit = document.getElementById('btnToggleEdit');
+            const editContainer = document.getElementById('editContainer');
+            
+            btnToggleEdit.addEventListener('click', () => {
+                editContainer.classList.toggle('show');
+                if (editContainer.classList.contains('show')) {
+                    btnToggleEdit.innerHTML = '<span>✖️</span> TUTUP EDIT <span>✖️</span>';
+                    btnToggleEdit.classList.add('active');
+                } else {
+                    btnToggleEdit.innerHTML = '<span>🎛️</span> MULTI EDIT <span>🎛️</span>';
+                    btnToggleEdit.classList.remove('active');
+                }
+            });
+            
+            // ==================== INIT SLIDER DISPLAYS ====================
+            function initMultiSlider(sliderId, displayId, unit = '%', isFloat = false) {
+                const slider = document.getElementById(sliderId);
+                const display = document.getElementById(displayId);
+                if (slider && display) {
+                    slider.addEventListener('mousedown', saveState);
+                    slider.addEventListener('touchstart', saveState);
+                    slider.addEventListener('input', () => {
+                        if (isFloat) {
+                            display.innerText = parseFloat(slider.value).toFixed(2) + unit;
+                        } else {
+                            display.innerText = slider.value + unit;
+                        }
+                        updateSelectedText();
+                    });
+                    
+                    const event = new Event('input');
+                    slider.dispatchEvent(event);
+                }
+            }
+            
+            initMultiSlider('multi-warna', 'multi-warna-val', '%');
+            initMultiSlider('multi-blur', 'multi-blur-val', 'px', true);
+            initMultiSlider('multi-y', 'multi-y-val', 'px');
+            initMultiSlider('multi-x', 'multi-x-val', 'px');
+            initMultiSlider('multi-spacing', 'multi-spacing-val', 'px', true);
+            initMultiSlider('multi-size', 'multi-size-val', 'px');
+            initMultiSlider('multi-weight', 'multi-weight-val', '');
+            initMultiSlider('multi-stroke', 'multi-stroke-val', 'px', true);
+            initMultiSlider('multi-lineheight', 'multi-lineheight-val', '', true);
+            
+            // Color picker
+            const colorPicker = document.getElementById('multi-color-picker');
+            const colorBtn = document.getElementById('multi-color-btn');
+            if (colorPicker && colorBtn) {
+                colorPicker.addEventListener('mousedown', saveState);
+                colorPicker.addEventListener('touchstart', saveState);
+                colorPicker.addEventListener('input', function() {
+                    colorBtn.style.background = this.value;
+                    updateSelectedText();
+                });
+            }
+            
+            // BG sliders
+            function initBgSlider(sliderId, displayId) {
+                const slider = document.getElementById(sliderId);
+                const display = document.getElementById(displayId);
+                if (slider && display) {
+                    slider.addEventListener('mousedown', saveState);
+                    slider.addEventListener('touchstart', saveState);
+                    slider.addEventListener('input', () => {
+                        display.innerText = slider.value + '%';
+                        updateBackgroundFilters(true); // true = jangan simpan state lagi karena sudah di mousedown
+                    });
+                    const event = new Event('input');
+                    slider.dispatchEvent(event);
+                }
+            }
+            
+            initBgSlider('bg-brightness', 'bg-brightness-val');
+            initBgSlider('bg-contrast', 'bg-contrast-val');
+            initBgSlider('bg-sharpness', 'bg-sharpness-val');
+            initBgSlider('bg-zoom', 'bg-zoom-val');
+            initBgSlider('bg-pos-x', 'bg-pos-x-val');
+            initBgSlider('bg-pos-y', 'bg-pos-y-val');
+            
+            // ==================== TOMBOL HAPUS ====================
+            document.getElementById('hapus')?.addEventListener('click', () => {
+                if (!textSettings[selectedField] || !textSettings[selectedField].visible) {
+                    showToast('Teks sudah kosong', 'info');
+                    return;
+                }
+                
+                saveState();
+                
+                // Hapus dari settings
+                textSettings[selectedField].visible = false;
+                
+                // Kosongkan form input
+                if (formInputs[selectedField]) {
+                    formInputs[selectedField].value = '';
+                }
+                
+                // Update preview
+                updateAllTextFromSettings();
+                
+                showToast(`${selectedField.toUpperCase()} dihapus`);
+            });
+            
+            // ==================== TOMBOL UNDO ====================
+            document.getElementById('undo')?.addEventListener('click', undo);
+            
+            // ==================== RESET BUTTONS ====================
+            function resetTab(tabId, defaults) {
+                saveState();
+                
+                const settings = textSettings[tabId];
+                if (!settings) return;
+                
+                Object.assign(settings, defaults);
+                settings.visible = true; // Reset visible to true
+                
+                updateAllTextFromSettings();
+                if (selectedField === tabId) {
+                    updateMultiEditSlidersFromSettings();
+                }
+            }
+            
+            const defaultText = { r:0, g:0, b:0, warna:100, blur:0, y:0, x:0, spacing:0, size:9, weight:500, stroke:0, lineheight:1.2, visible: true };
+            const defaultText1 = { ...defaultText, y:6, x:1, spacing:2, size:14, lineheight:1.1 };
+            const defaultText2 = { ...defaultText, y:15, x:-5, spacing:0.9, size:18 };
+            const defaultText3 = { ...defaultText, y:16, x:-2, spacing:0.1 };
+            const defaultText4 = { ...defaultText, y:-5, x:8, spacing:0.3, size:6 };
+            const defaultText6 = { ...defaultText, y:42, spacing:1 };
+            const defaultText7 = { ...defaultText, y:47 };
+            
+            document.getElementById('reset-multi')?.addEventListener('click', () => {
+                saveState();
+                
+                // Reset teks yang dipilih
+                const defaults = {
+                    nama: defaultText1,
+                    ttl: defaultText2,
+                    'kpj-induk': defaultText3,
+                    'kpj-barcode': defaultText4,
+                    nik: defaultText,
+                    'nik-ocr': defaultText6,
+                    'tgl-terbit': defaultText7
+                };
+                
+                if (defaults[selectedField]) {
+                    Object.assign(textSettings[selectedField], defaults[selectedField]);
+                    textSettings[selectedField].visible = true;
+                    
+                    // Update form input dengan nilai default? Tidak, biarkan sesuai form
+                    
+                    updateAllTextFromSettings();
+                    updateMultiEditSlidersFromSettings();
+                    showToast(`${selectedField.toUpperCase()} direset`);
+                }
+            });
+            
+            document.getElementById('reset-bg-all')?.addEventListener('click', () => {
+                saveState();
+                
+                document.getElementById('bg-brightness').value = 100;
+                document.getElementById('bg-contrast').value = 100;
+                document.getElementById('bg-sharpness').value = 100;
+                document.getElementById('bg-zoom').value = 100;
+                document.getElementById('bg-pos-x').value = 50;
+                document.getElementById('bg-pos-y').value = 50;
+                
+                updateBackgroundFilters(true);
+                showToast('BG reset');
+            });
+            
+            document.getElementById('reset-all')?.addEventListener('click', () => {
+                saveState();
+                
+                // Reset semua text settings ke default dengan visible false
+                const allDefaults = {
+                    nama: { ...defaultText1, visible: false },
+                    ttl: { ...defaultText2, visible: false },
+                    'kpj-induk': { ...defaultText3, visible: false },
+                    'kpj-barcode': { ...defaultText4, visible: false },
+                    nik: { ...defaultText, visible: false },
+                    'nik-ocr': { ...defaultText6, visible: false },
+                    'tgl-terbit': { ...defaultText7, visible: false }
+                };
+                
+                Object.assign(textSettings, allDefaults);
+                
+                // Kosongkan semua form
+                Object.values(formInputs).forEach(input => {
+                    input.value = '';
+                });
+                
+                // Reset BG
+                document.getElementById('bg-brightness').value = 100;
+                document.getElementById('bg-contrast').value = 100;
+                document.getElementById('bg-sharpness').value = 100;
+                document.getElementById('bg-zoom').value = 100;
+                document.getElementById('bg-pos-x').value = 50;
+                document.getElementById('bg-pos-y').value = 50;
+                
+                updateAllTextFromSettings();
+                updateBackgroundFilters(true);
+                updateMultiEditSlidersFromSettings();
+                
+                showToast('✅ SEMUA RESET');
+            });
+            
+            function showToast(msg, type = 'info') {
+                toast.textContent = msg;
+                toast.classList.add('show');
+                toast.style.backgroundColor = type === 'error' ? '#dc2626' : (type === 'success' ? '#059669' : '#0f172a');
+                setTimeout(() => toast.classList.remove('show'), 2000);
+            }
+            
+            // ==================== FUNGSI BACKGROUND ====================
+            function setBackground(imagePath) {
+                saveState();
+                
+                ktp.style.backgroundImage = `url('${imagePath}')`;
+                ktp.style.backgroundPosition = 'center';
+                ktp.style.backgroundRepeat = 'no-repeat';
+                ktp.style.backgroundSize = 'contain';
+                
+                bgSettings.posX = 50;
+                bgSettings.posY = 50;
+                bgSettings.zoom = 100;
+                
+                document.getElementById('bg-pos-x').value = 50;
+                document.getElementById('bg-pos-y').value = 50;
+                document.getElementById('bg-pos-x-val').innerText = '50%';
+                document.getElementById('bg-pos-y-val').innerText = '50%';
+                document.getElementById('bg-zoom').value = 100;
+                document.getElementById('bg-zoom-val').innerText = '100%';
+                
+                updateBackgroundFilters(true);
+                showToast(`Background: ${imagePath}`);
+            }
+            
+            document.getElementById('upload-bg-jms').addEventListener('click', () => setBackground('images/jms.png'));
+            document.getElementById('upload-bg-astek').addEventListener('click', () => setBackground('images/astek.png'));
+            document.getElementById('upload-bg-astek2').addEventListener('click', () => setBackground('images/astek2.png'));
+            document.getElementById('upload-bg-hrd').addEventListener('click', () => setBackground('images/hrd.png'));
+            document.getElementById('upload-bg-jmo').addEventListener('click', () => setBackground('images/jmo.png'));
+            
+            const fileSuka = document.getElementById('file-suka');
+            document.getElementById('upload-suka').addEventListener('click', () => fileSuka.click());
+            fileSuka.addEventListener('change', function(e) {
+                if (e.target.files[0]) {
+                    const url = URL.createObjectURL(e.target.files[0]);
+                    setBackground(url);
+                }
+            });
+            
+            // ==================== TOMBOL PROSES ====================
+            document.getElementById('btn-proses').addEventListener('click', updatePreviewFromForm);
+            
+            // ==================== LOAD & SAVE ====================
+            function saveToLocalStorage(key) {
+                try {
+                    const data = {
+                        textSettings: textSettings,
+                        bgSettings: bgSettings,
+                        formValues: {}
+                    };
+                    Object.keys(formInputs).forEach(key => {
+                        data.formValues[key] = formInputs[key].value;
+                    });
+                    
+                    localStorage.setItem(key, JSON.stringify(data));
+                    showToast(`💾 ${key} tersimpan`);
+                } catch (e) {
+                    showToast('Gagal menyimpan', 'error');
+                }
+            }
+            
+            document.getElementById('save-jms').addEventListener('click', () => saveToLocalStorage('editan_jms'));
+            document.getElementById('save-astek').addEventListener('click', () => saveToLocalStorage('editan_astek'));
+            document.getElementById('save-astek2').addEventListener('click', () => saveToLocalStorage('editan_astek2'));
+            document.getElementById('save-hrd').addEventListener('click', () => saveToLocalStorage('editan_hrd'));
+            document.getElementById('save-jmo').addEventListener('click', () => saveToLocalStorage('editan_jmo'));
+            
+            document.getElementById('load-jms').addEventListener('click', () => {
+                document.getElementById('in-nama').value = 'BUDI SANTOSO';
+                document.getElementById('in-tgl').value = '15-08-1990';
+                document.getElementById('in-kpj-induk').value = '12345678901';
+                document.getElementById('in-kpj-barcode').value = '1234';
+                document.getElementById('in-nik').value = '3273011508900001';
+                document.getElementById('in-nik-ocr').value = '3273011508900001';
+                document.getElementById('in-tgl-terbit').value = '01-01-2024';
+                updatePreviewFromForm();
+                showToast('LOAD JMS');
+            });
+            
+            document.getElementById('load-astek').addEventListener('click', () => {
+                document.getElementById('in-nama').value = 'SITI AISYAH';
+                document.getElementById('in-tgl').value = '23-04-1985';
+                document.getElementById('in-kpj-induk').value = '98765432109';
+                document.getElementById('in-kpj-barcode').value = '5678';
+                document.getElementById('in-nik').value = '3273022304850002';
+                document.getElementById('in-nik-ocr').value = '3273022304850002';
+                document.getElementById('in-tgl-terbit').value = '15-03-2024';
+                updatePreviewFromForm();
+                showToast('LOAD ASTEK');
+            });
+            
+            document.getElementById('load-astek2').addEventListener('click', () => {
+                document.getElementById('in-nama').value = 'AHMAD HIDAYAT';
+                document.getElementById('in-tgl').value = '10-12-1995';
+                document.getElementById('in-kpj-induk').value = '13579246801';
+                document.getElementById('in-kpj-barcode').value = '9012';
+                document.getElementById('in-nik').value = '3273031012950003';
+                document.getElementById('in-nik-ocr').value = '3273031012950003';
+                document.getElementById('in-tgl-terbit').value = '20-02-2024';
+                updatePreviewFromForm();
+                showToast('LOAD ASTEK 2');
+            });
+            
+            document.getElementById('load-hrd').addEventListener('click', () => {
+                document.getElementById('in-nama').value = 'DEVI KURNIAWATI';
+                document.getElementById('in-tgl').value = '05-07-1988';
+                document.getElementById('in-kpj-induk').value = '24681357902';
+                document.getElementById('in-kpj-barcode').value = '3456';
+                document.getElementById('in-nik').value = '3273040507880004';
+                document.getElementById('in-nik-ocr').value = '3273040507880004';
+                document.getElementById('in-tgl-terbit').value = '10-05-2024';
+                updatePreviewFromForm();
+                showToast('LOAD HRD');
+            });
+            
+            document.getElementById('load-jmo').addEventListener('click', () => {
+                document.getElementById('in-nama').value = 'RUDI HARTONO';
+                document.getElementById('in-tgl').value = '30-01-1992';
+                document.getElementById('in-kpj-induk').value = '11223344556';
+                document.getElementById('in-kpj-barcode').value = '7890';
+                document.getElementById('in-nik').value = '3273053001920005';
+                document.getElementById('in-nik-ocr').value = '3273053001920005';
+                document.getElementById('in-tgl-terbit').value = '05-06-2024';
+                updatePreviewFromForm();
+                showToast('LOAD JMO');
+            });
+            
+            // ===== VALIDASI INPUT =====
+            document.getElementById('in-kpj-induk').addEventListener('input', function(e) {
+                if (this.value.length > 11) this.value = this.value.slice(0, 11);
+            });
+            
+            document.getElementById('in-kpj-barcode').addEventListener('input', function(e) {
+                if (this.value.length > 4) this.value = this.value.slice(0, 4);
+                this.value = this.value.replace(/[^0-9]/g, '');
+            });
+            
+            document.getElementById('in-nik').addEventListener('input', function(e) {
+                if (this.value.length > 16) this.value = this.value.slice(0, 16);
+                this.value = this.value.replace(/[^0-9]/g, '');
+            });
+            
+            document.getElementById('in-nik-ocr').addEventListener('input', function(e) {
+                if (this.value.length > 16) this.value = this.value.slice(0, 16);
+                this.value = this.value.replace(/[^0-9]/g, '');
+            });
+            
+            // ===== INIT =====
+            // Pastikan preview kosong di awal
+            Object.values(textElements).forEach(el => {
+                el.innerText = '';
+            });
+            updateAllTextFromSettings();
+            updateBackgroundFilters();
+            initGestures();
+            checkActiveTab();
+        })();
+    </script>
+</body>
+</html>
